@@ -77,7 +77,7 @@ class PyH264Decoder
    * Else, i.e. all data in the buffer is consumed, is_frame_available is set to false. The returned tuple
    * contains dummy data.
    */ 
-  py::tuple decode_frame_impl(const ubyte *data, ssize_t len, ssize_t &num_consumed, bool &is_frame_available);
+  py::tuple decode_frame_impl(const ubyte *data, SSIZE_T len, SSIZE_T &num_consumed, bool &is_frame_available);
 public:
   /* Decoding style analogous to c/c++ way. Stop at frame boundaries. 
    * Return tuple containing frame data as above as nested tuple, and an integer telling how many bytes were consumed.  */
@@ -96,7 +96,7 @@ py::object PyH264Decoder::create_frame(py::bytes data, int w, int h, int rowsize
 }
 
 
-py::tuple PyH264Decoder::decode_frame_impl(const ubyte *data_in, ssize_t len, ssize_t &num_consumed_out, bool &is_frame_available)
+py::tuple PyH264Decoder::decode_frame_impl(const ubyte *data_in, SSIZE_T len, SSIZE_T &num_consumed_out, bool &is_frame_available)
 {
   GILScopedReverseLock gilguard;
   
@@ -137,10 +137,10 @@ py::tuple PyH264Decoder::decode_frame(const py::bytes &data_in_str)
                 "decode_frame() is deprecated and will be removed. Use decode() instead! It is easier to use and runs just as fast.", 
                 1);
 
-  ssize_t len = PyBytes_Size(data_in_str.ptr());
+  SSIZE_T len = PyBytes_Size(data_in_str.ptr());
   auto data_in = reinterpret_cast<const ubyte*>(PyBytes_AsString(data_in_str.ptr()));
 
-  ssize_t num_consumed = 0;
+  SSIZE_T num_consumed = 0;
   bool is_frame_available = false;
   auto frame = decode_frame_impl(data_in, len, num_consumed, is_frame_available);
   
@@ -150,7 +150,7 @@ py::tuple PyH264Decoder::decode_frame(const py::bytes &data_in_str)
 
 py::list PyH264Decoder::decode(const py::bytes &data_in_str)
 {
-  ssize_t len = PyBytes_Size(data_in_str.ptr());
+  SSIZE_T len = PyBytes_Size(data_in_str.ptr());
   auto data_in = reinterpret_cast<const ubyte*>(PyBytes_AsString(data_in_str.ptr()));
 
   py::list out;
@@ -159,7 +159,7 @@ py::list PyH264Decoder::decode(const py::bytes &data_in_str)
 
   while (len > 0)
   {
-    ssize_t num_consumed = 0;
+    SSIZE_T num_consumed = 0;
     bool is_frame_available = false;
 
     auto frame = decode_frame_impl(data_in, len, num_consumed, is_frame_available);
@@ -188,7 +188,7 @@ py::list PyH264Decoder::flush()
     py::list out;
     do
     {
-      ssize_t num_consumed = 0;
+      SSIZE_T num_consumed = 0;
       auto frame = decode_frame_impl(nullptr, 0, num_consumed, is_frame_available);
       if (is_frame_available)
       {
